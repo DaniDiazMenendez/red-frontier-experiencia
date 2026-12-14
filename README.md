@@ -22,10 +22,11 @@ Los enlaces a CSS y JavaScript son relativos: funcionan tanto en un sitio de usu
 
 ## Recorrer el día
 
-El recorrido comienza pausado a las **06:00**. El botón de inicio o de reproducción recorre el día hasta las **06:00 del día siguiente**, en aproximadamente tres minutos. Cada escena detiene brevemente el reloj mientras presenta los cinco pasos del agente. Pausar también detiene esa secuencia.
+El recorrido comienza pausado a las **06:00**. El botón de inicio o de reproducción recorre el día hasta las **06:00 del día siguiente**, en aproximadamente cinco minutos. Cada escena detiene brevemente el reloj mientras presenta los cinco pasos del agente. Pausar también detiene esa secuencia.
 
-- Arrastrá la línea de tiempo para explorar; al buscar una hora, los cinco pasos se muestran completos.
-- Seleccioná un marcador o un nodo con evento para ir a esa escena. Si está reproduciendo, los pasos se animan; si está pausado, se muestran completos.
+- Arrastrá la línea de tiempo para explorar. Cada escena comienza en la primera fase.
+- Seleccioná una de las cinco fases para detener el recorrido y ver sobre la imagen qué información se combina, qué resultado se genera y quién interviene. Reanudá con el botón de reproducción.
+- Seleccioná un marcador o un nodo con evento para ir a esa escena. Durante la reproducción, las fases avanzan automáticamente.
 - Al elegir un momento, la vista se acerca a la instalación y muestra qué ocurre y quién decide. **Ver toda la red** recupera la panorámica sin cambiar el momento seleccionado. También podés usar los cinco accesos debajo de la imagen.
 - **Flechas izquierda/derecha:** evento anterior/siguiente. Cuando el control deslizante tiene foco, las flechas ajustan la hora de manera nativa.
 - **Espacio:** reproducir/pausar. Con foco en un botón, conserva la activación nativa de ese botón.
@@ -33,7 +34,7 @@ El recorrido comienza pausado a las **06:00**. El botón de inicio o de reproduc
 - **Negocio / Cómo funciona:** mostrar el proceso o superponer su arquitectura.
 - El cierre permite volver al inicio. En presentación, el nuevo recorrido comienza automáticamente.
 
-La preferencia del sistema de movimiento reducido elimina animaciones decorativas, inmoviliza camiones y pulsos y muestra los pasos completos; el reloj sigue siendo controlable. Al ocultar la pestaña, el recorrido se suspende y continúa sin saltos al regresar.
+La preferencia del sistema de movimiento reducido elimina animaciones decorativas e inmoviliza camiones y pulsos; las fases siguen avanzando con el reloj. Al ocultar la pestaña, el recorrido se suspende y continúa sin saltos al regresar.
 
 ## Editar los eventos
 
@@ -55,6 +56,13 @@ Al inicio de `app.js`, `EVENTS` es un array con sintaxis JSON. Podés cambiar lo
     "Genera un aviso dentro de sus permisos.",
     "Escala al responsable de zona."
   ],
+  "evidence": [
+    ["MEDICIÓN", "VENTAS", "Brecha detectada"],
+    ["DESCARGAS", "LECTURAS", "Causas posibles"],
+    ["CAUSAS", "REGLAS", "Revisión propuesta"],
+    ["REVISIÓN", "PERMISOS", "Aviso generado"],
+    ["UMBRAL", "RESPONSABLE", "Decisión humana"]
+  ],
   "person": "Responsable de zona",
   "decision": "Aprueba la revisión.",
   "impact": "Menos conciliación manual.",
@@ -63,6 +71,8 @@ Al inicio de `app.js`, `EVENTS` es un array con sintaxis JSON. Podés cambiar lo
 ```
 
 `steps` debe contener exactamente cinco frases, en el orden **DETECTA → ENTIENDE → PROPONE → ACTÚA → ESCALA**. Usá horas de 24 horas en formato `HH:MM`. El programa ordena los eventos desde las 06:00: **05:40 aparece al final**, no al principio. Una hora anterior a 06:00 pertenece al día siguiente.
+
+`evidence` contiene cinco ternas de textos, una por fase: las dos entradas que se comparan o conectan y el resultado que se muestra en la escena. La decisión final se toma de `person` y `decision`.
 
 Nodos disponibles: `station-214`, `station-216`, `station-218`, `station-219`, `station-221`, `station-223`, `station-225`, `aviation`, `lubricants` y `operations`. `VIEW_POSITIONS` define el punto de enfoque de cada nodo sobre la imagen sintética. Las estaciones comparten un área ilustrativa; no son direcciones reales. Conservá identificadores de evento únicos.
 

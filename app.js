@@ -17,6 +17,13 @@ const EVENTS = [
       "Genera el aviso y la orden de revisión.",
       "Eleva el caso al responsable de zona si supera el umbral."
     ],
+    "evidence": [
+      ["MEDICIÓN DEL TANQUE", "VENTAS REGISTRADAS", "Diferencia detectada"],
+      ["DESCARGAS Y LECTURAS", "CONTEXTO OPERATIVO", "Posibles causas"],
+      ["POSIBLES CAUSAS", "REGLAS DE CONTROL", "Revisión y ajuste propuestos"],
+      ["REVISIÓN PROPUESTA", "PERMISOS DEL AGENTE", "Aviso y orden de revisión"],
+      ["UMBRAL SUPERADO", "RESPONSABLE DE ZONA", "Decisión sobre el ajuste"]
+    ],
     "person": "Responsable de zona",
     "decision": "Aprueba la revisión y decide el ajuste.",
     "impact": "Menos conciliación manual. Más foco en las excepciones.",
@@ -36,6 +43,13 @@ const EVENTS = [
       "Propone reasignar equipos y operadores.",
       "Actualiza el plan dentro de los permisos definidos.",
       "Solicita la confirmación del supervisor de turno."
+    ],
+    "evidence": [
+      ["HORARIO ORIGINAL", "NUEVO HORARIO", "Reprogramación detectada"],
+      ["VUELOS REPROGRAMADOS", "PLAN DE DESPACHOS", "Despachos afectados"],
+      ["EQUIPOS DISPONIBLES", "OPERADORES DE TURNO", "Nueva asignación propuesta"],
+      ["ASIGNACIÓN PROPUESTA", "PERMISOS DEL AGENTE", "Plan actualizado"],
+      ["PLAN ACTUALIZADO", "SUPERVISOR DE TURNO", "Confirmación antes del despacho"]
     ],
     "person": "Supervisor de turno",
     "decision": "Confirma la nueva asignación antes del despacho.",
@@ -57,6 +71,13 @@ const EVENTS = [
       "Prepara la propuesta para el ejecutivo de cuenta.",
       "Solicita la aprobación del gerente comercial."
     ],
+    "evidence": [
+      ["COMPRAS RECIENTES", "HISTÓRICO DEL CLIENTE", "Caída detectada"],
+      ["PRECIO Y COMPETENCIA", "DISPONIBILIDAD DE STOCK", "Posibles causas"],
+      ["PERFIL DEL CLIENTE", "OPORTUNIDAD COMERCIAL", "Oferta y visita propuestas"],
+      ["OFERTA PROPUESTA", "EJECUTIVO DE CUENTA", "Propuesta preparada"],
+      ["PROPUESTA PREPARADA", "GERENTE COMERCIAL", "Aprobación de la oferta"]
+    ],
     "person": "Gerente comercial",
     "decision": "Aprueba la oferta; el ejecutivo lleva la relación.",
     "impact": "Menos preparación repetitiva. Más tiempo cerca del cliente.",
@@ -77,6 +98,13 @@ const EVENTS = [
       "Genera el pedido dentro de los límites autorizados.",
       "Eleva la excepción si el proveedor no puede cumplir."
     ],
+    "evidence": [
+      ["EXISTENCIAS EN TIENDA", "PRODUCTOS MÁS VENDIDOS", "Quiebre detectado"],
+      ["DEMANDA POR ZONA", "PRONÓSTICO DEL CLIMA", "Contexto de reposición"],
+      ["CONTEXTO DE DEMANDA", "PRODUCTOS DISPONIBLES", "Reposición y promoción propuestas"],
+      ["REPOSICIÓN PROPUESTA", "LÍMITES AUTORIZADOS", "Pedido generado"],
+      ["EXCEPCIÓN DEL PROVEEDOR", "ABASTECIMIENTO", "Decisión sobre la alternativa"]
+    ],
     "person": "Responsable de abastecimiento",
     "decision": "Decide la alternativa y aprueba la promoción.",
     "impact": "Reposición con contexto, sin perder el control del abastecimiento.",
@@ -96,6 +124,13 @@ const EVENTS = [
       "Presenta las acciones inmediatas previstas en el protocolo.",
       "Notifica al equipo y abre un caso trazable.",
       "Mantiene el caso bajo la decisión del responsable humano."
+    ],
+    "evidence": [
+      ["REPORTE DE ESTACIÓN", "RESPONSABLE HUMANO", "Aviso inmediato"],
+      ["REPORTE DEL INCIDENTE", "PROTOCOLO DE SEGURIDAD", "Severidad para revisión humana"],
+      ["PROTOCOLO APLICABLE", "RESPONSABLE HUMANO", "Acciones sugeridas"],
+      ["CASO REPORTADO", "EQUIPO DE RESPUESTA", "Notificación y caso abierto"],
+      ["CASO Y PROTOCOLO", "SUPERVISOR DE SEGURIDAD", "Persona dirige la respuesta"]
     ],
     "person": "Responsable de seguridad y supervisor",
     "decision": "Intervienen desde el primer aviso y dirigen la respuesta.",
@@ -120,8 +155,8 @@ const NODES = [
 const START_HOUR = 6;
 const DAY_MINUTES = 1440;
 const MINUTES_PER_SECOND = 10;
-const STEP_SECONDS = 1.5;
-const EVENT_HOLD_SECONDS = 9;
+const STEP_SECONDS = 5;
+const EVENT_HOLD_SECONDS = 26;
 const STEP_NAMES = ["DETECTA", "ENTIENDE", "PROPONE", "ACTÚA", "ESCALA"];
 const VIEW_POSITIONS = {
   "station-214": { x: 16, y: 58 },
@@ -152,6 +187,7 @@ let playing = false;
 let presentation = false;
 let activeIndex = -1;
 let stepCount = 0;
+let selectedStep = 0;
 let eventElapsed = 0;
 let holdingEvent = false;
 let lastFrame = null;
@@ -169,8 +205,10 @@ function elapsedMinutes(time) {
 }
 
 const events = EVENTS.map((event) => {
-  if (!NODES.some((node) => node.id === event.node) || event.steps.length !== 5) {
-    throw new Error(`Evento inválido: ${event.id}. Revisá el nodo y los cinco pasos.`);
+  if (!NODES.some((node) => node.id === event.node) || event.steps.length !== 5 ||
+      !Array.isArray(event.evidence) || event.evidence.length !== 5 ||
+      event.evidence.some((item) => !Array.isArray(item) || item.length !== 3 || item.some((value) => typeof value !== "string"))) {
+    throw new Error(`Evento inválido: ${event.id}. Revisá el nodo, los cinco pasos y sus evidencias.`);
   }
   return { ...event, minute: elapsedMinutes(event.time) };
 }).sort((a, b) => a.minute - b.minute);
@@ -252,7 +290,33 @@ function showPanorama(index, zoom = index >= 0) {
   world.style.transform = zoom ? "scale(1.65)" : "";
   $("overview").hidden = !zoom;
   $("panorama-location").textContent = `${event.time} · ${event.location}`;
-  $("scene-caption").innerHTML = `<span>QUÉ ESTÁ PASANDO</span><strong>${escapeHTML(event.title)}</strong><p>${escapeHTML(event.summary)}</p><div class="scene-human"><span>DECISIÓN HUMANA</span> ${escapeHTML(event.person)}: ${escapeHTML(event.decision)}</div>`;
+  $("scene-caption").innerHTML = `<span>QUÉ ESTÁ PASANDO</span><strong>${escapeHTML(event.title)}</strong><p>${escapeHTML(event.summary)}</p><div id="phase-display" class="phase-display"></div>${event.hse ? '<div class="hse-notice">Seguridad: una persona interviene desde el primer aviso.</div>' : ""}`;
+  renderPhase();
+}
+
+function renderPhase() {
+  const event = events[activeIndex];
+  if (!event || !$("phase-display")) return;
+  const [first, second, result] = event.evidence[selectedStep];
+  const actor = selectedStep === 4 ? event.person : "Agente de IA";
+  $("phase-display").innerHTML = `<div class="phase-heading"><span>FASE ${selectedStep + 1} DE 5</span><strong>${STEP_NAMES[selectedStep]}</strong><span>${escapeHTML(actor)}</span></div>
+    <p class="phase-description">${escapeHTML(event.steps[selectedStep])}</p>
+    <div class="phase-flow" aria-label="Información y resultado de la fase"><span>${escapeHTML(first)}</span><i aria-hidden="true">+</i><span>${escapeHTML(second)}</span><i aria-hidden="true">→</i><strong>${escapeHTML(result)}</strong></div>
+    ${selectedStep === 4 ? `<p class="phase-decision"><strong>Decisión humana:</strong> ${escapeHTML(event.decision)}</p>` : ""}`;
+  document.querySelectorAll(".step-select").forEach((button, index) => {
+    button.setAttribute("aria-pressed", String(index === selectedStep));
+    button.closest(".step-card").classList.toggle("current", index === selectedStep);
+  });
+}
+
+function choosePhase(index) {
+  if (playing) setPlaying(false);
+  selectedStep = index;
+  stepCount = Math.max(stepCount, index + 1);
+  eventElapsed = index * STEP_SECONDS;
+  holdingEvent = true;
+  renderPhase();
+  renderMetrics(0);
 }
 
 const movers = [];
@@ -306,8 +370,9 @@ function renderTime() {
 function renderEvent(index, revealAll = false) {
   activeIndex = index;
   stepCount = 0;
+  selectedStep = 0;
   eventElapsed = 0;
-  holdingEvent = !revealAll;
+  holdingEvent = true;
   document.querySelector(".story-panel").scrollTop = 0;
   document.querySelectorAll(".map-node").forEach((node) => node.classList.remove("active", "alert"));
   document.querySelectorAll(".event-marker").forEach((marker, markerIndex) => {
@@ -333,23 +398,22 @@ function renderEvent(index, revealAll = false) {
   $("scene-label").textContent = `${event.time} · ${event.category.toLocaleUpperCase("es")}`;
   $("scene-count").textContent = `${index + 1} de ${events.length}`;
   $("story-content").innerHTML = `<div class="event-heading"><span class="event-location">${escapeHTML(event.location)}</span><h2 id="story-title">${escapeHTML(event.title)}</h2><p>${escapeHTML(event.summary)}</p></div>
-    <ol class="agent-steps" aria-label="Cinco pasos del agente">${event.steps.map((text, stepIndex) => `<li class="step-card pending${stepIndex === 4 ? " escalation" : ""}" aria-hidden="true"><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${STEP_ICONS[stepIndex]}</svg></span><div><strong>${STEP_NAMES[stepIndex]}</strong><p>${escapeHTML(text)}</p>${stepIndex === 4 ? `<div class="person-decision"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#person"/></svg><span>${escapeHTML(event.person)}<br>${escapeHTML(event.decision)}</span></div>` : ""}</div></li>`).join("")}</ol>
+    <p class="phase-instruction">Seleccioná una fase para ver qué ocurre.</p>
+    <ol class="agent-steps" aria-label="Cinco pasos del agente">${event.steps.map((text, stepIndex) => `<li class="step-card${stepIndex === 4 ? " escalation" : ""}"><button type="button" class="step-select" data-step="${stepIndex}" aria-pressed="false"><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${STEP_ICONS[stepIndex]}</svg></span><span class="step-copy"><strong>${STEP_NAMES[stepIndex]}</strong><span>${escapeHTML(text)}</span>${stepIndex === 4 ? `<span class="person-decision"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#person"/></svg><span>${escapeHTML(event.person)}<br>${escapeHTML(event.decision)}</span></span>` : ""}</span></button></li>`).join("")}</ol>
     <p class="impact-note"><strong>Impacto posible.</strong> ${escapeHTML(event.impact)}</p>`;
-  revealSteps(revealAll || reducedMotion.matches ? 5 : 1);
+  document.querySelectorAll(".step-select").forEach((button) => {
+    button.addEventListener("click", () => choosePhase(Number(button.dataset.step)));
+  });
+  revealSteps(1);
   $("announcer").textContent = `${event.time}. ${event.location}. ${event.title}.${event.hse ? " Escalamiento humano inmediato desde la detección." : ""}`;
 }
 
 function revealSteps(count) {
-  if (count === stepCount) return;
+  if (stepCount >= count && selectedStep === count - 1) return;
   const cards = document.querySelectorAll(".step-card");
-  cards.forEach((card, index) => {
-    if (index < count && card.classList.contains("pending")) {
-      card.classList.remove("pending");
-      card.classList.add("revealed");
-      card.removeAttribute("aria-hidden");
-    }
-  });
-  stepCount = count;
+  stepCount = Math.max(stepCount, count);
+  selectedStep = count - 1;
+  renderPhase();
   if (playing && cards.length && !reducedMotion.matches) {
     const panel = document.querySelector(".story-panel");
     const card = cards[count - 1];
@@ -435,7 +499,7 @@ function tick(timestamp) {
     }
     if (holdingEvent) {
       eventElapsed += delta;
-      revealSteps(reducedMotion.matches ? 5 : Math.min(5, Math.floor(eventElapsed / STEP_SECONDS) + 1));
+      revealSteps(Math.min(5, Math.floor(eventElapsed / STEP_SECONDS) + 1));
       if (eventElapsed >= EVENT_HOLD_SECONDS) holdingEvent = false;
     } else {
       const proposedMinute = Math.min(DAY_MINUTES, minute + delta * MINUTES_PER_SECOND);
@@ -537,10 +601,7 @@ document.addEventListener("visibilitychange", () => {
     animationFrame = null;
   } else if (!document.hidden) requestTick();
 });
-reducedMotion.addEventListener("change", () => {
-  if (reducedMotion.matches && activeIndex >= 0) revealSteps(5);
-  requestTick();
-});
+reducedMotion.addEventListener("change", requestTick);
 
 renderMap();
 prepareMovers();
