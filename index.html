@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213D">
+  <meta name="description" content="Un recorrido ilustrativo por 24 horas de una red de energía y movilidad: personas que lideran y agentes que operan.">
+  <title>Red Frontier — 24 horas de una red de energía y movilidad</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<!--
+TESIS: Mostrar qué ocurre en un lugar concreto y quién decide al final.
+MUNDO: Una red ficticia de aspecto realista, con señales discretas y enfoque humano.
+RELATO: La cámara se aproxima al proceso; señal, acción y decisión se leen juntas.
+PRIMERA VISTA: Una panorámica inmersiva, accesos a cinco momentos y el relato a la derecha.
+FORMA: Imagen sintética local, mapa interactivo y controles semánticos sin dependencias.
+-->
+<body>
+  <a class="skip-link" href="#recorrido">Saltar al recorrido</a>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30V10h10l12 20h10V10M4 20h32" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        <div><h1>Red Frontier<span class="title-divider"> / </span><span class="title-detail">24 horas de una red de energía y movilidad</span></h1><p>Personas que lideran. Agentes que operan.</p></div>
+      </div>
+      <div class="header-tools controls">
+        <div class="view-toggle" role="group" aria-label="Capa del recorrido">
+          <button id="business-view" class="selected" type="button" aria-pressed="true">Negocio</button>
+          <button id="system-view" type="button" aria-pressed="false">Cómo funciona</button>
+        </div>
+        <button id="presentation" class="icon-button" type="button" title="Modo presentación (P)" aria-label="Activar modo presentación" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v5M8 21h8M7 8h10M7 12h6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="recorrido">
+      <section class="day-heading" aria-label="Estado del día">
+        <div><h2>Así se mueve La Red</h2><p>Cinco momentos cotidianos. Una nueva forma de trabajar.</p></div>
+        <div class="clock-block"><span id="period">Comienza el día</span><time id="clock" datetime="06:00">06:00</time><span class="clock-end">→ 06:00 del día siguiente</span></div>
+      </section>
+
+      <div class="experience">
+        <section class="map-panel" aria-label="Mapa de la red de energía y movilidad">
+          <div class="map-heading"><span><i class="status-dot"></i>La Red · operación conectada</span><span id="map-phase">Amanecer</span></div>
+          <div class="panorama" id="panorama" aria-label="Vista aérea ilustrativa de una red ficticia de estaciones, aeropuerto, centro de distribución y operaciones">
+            <div class="panorama-world" id="panorama-world">
+              <img src="red-imaginaria.jpg" alt="" width="1774" height="887">
+              <svg class="panorama-routes" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M170 300 C290 220 355 195 493 182 M493 182 C610 145 700 150 810 137 M493 182 C620 240 700 290 804 310"/>
+                <circle r="4"><animateMotion dur="7s" repeatCount="indefinite" path="M170 300 C290 220 355 195 493 182"/></circle>
+                <circle r="4"><animateMotion dur="9s" repeatCount="indefinite" path="M493 182 C610 145 700 150 810 137"/></circle>
+                <circle r="4"><animateMotion dur="8s" repeatCount="indefinite" path="M493 182 C620 240 700 290 804 310"/></circle>
+              </svg>
+              <div id="panorama-points" class="panorama-points"></div>
+            </div>
+            <div class="panorama-shade" aria-hidden="true"></div>
+            <div class="panorama-label"><span class="live-dot"></span><span id="panorama-location">Una red, muchas decisiones</span></div>
+            <button type="button" class="overview-button" id="overview" hidden>↙ Ver toda la red</button>
+            <div class="scene-caption" id="scene-caption">
+              <span>UNA JORNADA EN LA RED</span>
+              <strong>Donde pasa el trabajo,<br>empieza la inteligencia.</strong>
+              <p>Elegí un momento o iniciá el recorrido para ver qué hace el agente y qué decide una persona.</p>
+            </div>
+            <span class="image-disclaimer">Imagen generada · escenario ficticio</span>
+          </div>
+          <nav id="scene-navigation" class="scene-navigation controls" aria-label="Elegir un momento del día"></nav>
+          <svg id="network-map" viewBox="0 0 900 570" aria-hidden="true" focusable="false">
+            <title id="map-title">Mapa de La Red</title>
+            <desc id="map-description">Siete estaciones con tienda, una terminal de aviación, un centro de lubricantes y un centro de operaciones. Rutas de transporte y datos conectan los nodos. Los nodos con eventos se pueden seleccionar con el teclado.</desc>
+            <defs>
+              <pattern id="terrain-grid" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="skewX(-26)"><path d="M44 0H0V44" fill="none" stroke="#14213D" stroke-opacity=".055"/></pattern>
+              <filter id="building-shadow" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#14213D" flood-opacity=".12"/></filter>
+              <symbol id="station-building" viewBox="-55 -58 110 100">
+                <path d="M-45 7 0-17 45 7 0 32Z" fill="#DADFD9"/>
+                <path d="M-35-9 0-28 35-9 0 10Z" fill="#fff"/>
+                <path d="M-35-9v22L0 32V10Z" fill="#CED5DA"/>
+                <path d="M0 10 35-9v22L0 32Z" fill="#E8ECED"/>
+                <path d="M-35-9 0-28 35-9 0 10Z" fill="#14213D"/>
+                <path d="M-35-9 0 10 35-9" fill="none" stroke="#56657B" stroke-width="5"/>
+                <path d="M-24 0v15M-7 9v15M14 8v15M28 0v15" stroke="#fff" stroke-width="3"/>
+                <path d="M-28 19v-8l7 4v8M-13 27v-8l7 4v8" fill="#14213D"/>
+                <path d="M7-35 24-44 40-35 23-26Z" fill="#BAC5CC"/>
+                <path d="M7-35v13l16 9v-13Z" fill="#8796A4"/>
+                <path d="M23-26 40-35v13l-17 9Z" fill="#D8DFE2"/>
+                <path d="M28-27 36-31v7l-8 4Z" fill="#14213D"/>
+              </symbol>
+              <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="currentColor"/><path d="M4 23v-5a8 8 0 0 1 16 0v5" fill="currentColor"/></symbol>
+              <symbol id="truck" viewBox="-20 -12 40 24"><rect x="-18" y="-8" width="25" height="15" rx="6" fill="#fff" stroke="#14213D" stroke-width="1.5"/><path d="M8-6h8l3 5v8H8Z" fill="#14213D"/><path d="M11-4h4l2 4h-6Z" fill="#BACBD7"/><circle cx="-10" cy="8" r="3" fill="#14213D"/><circle cx="13" cy="8" r="3" fill="#14213D"/></symbol>
+            </defs>
+            <path class="land" d="M40 180 365 28 855 224 853 406 533 546 42 347Z" fill="#E5E8DF"/>
+            <path d="M40 180 365 28 855 224 853 406 533 546 42 347Z" fill="url(#terrain-grid)"/>
+            <path d="M40 180v167l493 199 320-140" fill="none" stroke="#D3D8CF" stroke-width="3"/>
+            <g class="landscape" fill="#C7D2C4">
+              <path d="m85 258 27-13 29 12-27 13ZM710 355l45-21 45 20-44 21ZM374 72l36-16 48 19-36 17ZM364 466l31-14 58 23-32 15Z"/>
+              <g id="trees"><path d="M110 172v19M126 178v19M674 168v19M695 175v19M807 325v19M188 343v19" stroke="#7C917E" stroke-width="3"/><circle cx="110" cy="166" r="10"/><circle cx="126" cy="172" r="8"/><circle cx="674" cy="162" r="10"/><circle cx="695" cy="168" r="11"/><circle cx="807" cy="319" r="10"/><circle cx="188" cy="337" r="10"/></g>
+            </g>
+            <g class="roads" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M125 228 356 128 771 296M215 330 609 155M312 440 712 263M168 209 655 411" stroke="#C8CFCD" stroke-width="23"/>
+              <path d="M125 228 356 128 771 296M215 330 609 155M312 440 712 263M168 209 655 411" stroke="#F9FAF7" stroke-width="18"/>
+              <path d="M125 228 356 128 771 296M215 330 609 155M312 440 712 263M168 209 655 411" stroke="#BBC4C8" stroke-width="1.5" stroke-dasharray="5 9"/>
+            </g>
+            <g class="data-routes" fill="none" stroke="#536D84" stroke-width="2" stroke-dasharray="3 10">
+              <path id="route-west" d="M446 292Q310 252 178 209"/>
+              <path id="route-north" d="M446 292Q400 181 356 128"/>
+              <path id="route-air" d="M446 292Q555 201 641 205"/>
+              <path id="route-east" d="M446 292Q625 301 728 320"/>
+              <path id="route-south" d="M446 292Q403 364 312 440"/>
+              <path id="route-lube" d="M446 292Q530 340 655 411"/>
+            </g>
+            <g id="map-nodes"></g>
+            <g id="vehicles" aria-hidden="true">
+              <use href="#truck" width="32" height="20" x="-16" y="-10" data-route="route-west" data-offset="0.12"/>
+              <use href="#truck" width="32" height="20" x="-16" y="-10" data-route="route-lube" data-offset="0.58"/>
+              <use href="#truck" width="32" height="20" x="-16" y="-10" data-route="route-air" data-offset="0.3"/>
+            </g>
+            <g id="data-pulses" fill="#14213D" aria-hidden="true"></g>
+            <text x="66" y="526" class="map-caption">Una red. Muchos procesos.</text>
+            <text x="66" y="548" class="map-caption secondary">Un mismo centro de decisión humana.</text>
+            <g transform="translate(800 475)" aria-hidden="true"><path d="M0 22V-13l-5 9M0-13l5 9" stroke="#5B6573" fill="none"/><text x="-4" y="-22" class="compass">N</text></g>
+          </svg>
+          <div class="map-legend"><span><i class="legend-line"></i>Transporte y datos</span><span><i class="legend-node"></i>Nodo con evento</span><span>Escenario ficticio</span></div>
+          <div id="architecture" class="architecture" hidden>
+            <div class="architecture-heading"><strong>Del dato a la decisión</strong><span>La arquitectura acompaña al proceso.</span></div>
+            <ol>
+              <li><span>01</span><strong>Datos</strong><small>Inventario · ventas<br>Operaciones · CRM</small></li>
+              <li><span>02</span><strong>Agentes</strong><small>Contexto · propuestas<br>Acciones autorizadas</small></li>
+              <li><span>03</span><strong>Personas y aprobaciones</strong><small>Dueño del proceso<br>Decisión y excepciones</small></li>
+              <li><span>04</span><strong>Gobierno y seguridad</strong><small>Permisos · trazabilidad<br>Límites y supervisión</small></li>
+            </ol>
+            <p>Las acciones quedan registradas. Los permisos y umbrales los define una persona.</p>
+          </div>
+        </section>
+
+        <aside class="story-panel" aria-labelledby="story-title">
+          <div class="story-topline"><span id="scene-label">EL RECORRIDO</span><span id="scene-count">5 momentos clave</span></div>
+          <div id="story-content">
+            <div class="intro-story">
+              <div class="intro-symbol" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M13 33h38M32 14v38M13 14h38v38H13z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="33" r="9" fill="#F4F1EC" stroke="currentColor" stroke-width="2"/></svg></div>
+              <h2 id="story-title">¿Qué cambia en un día de trabajo?</h2>
+              <p>Una señal aparece en la operación. Un agente reúne contexto y prepara una respuesta. Una persona conserva la decisión.</p>
+              <div class="intro-note"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#person"/></svg><div><strong>No es una operación autónoma.</strong><span>Cada proceso tiene un dueño, límites y una instancia de aprobación.</span></div></div>
+              <button id="start-day" class="primary-button" type="button">Empezar el día <span aria-hidden="true">→</span></button>
+              <p class="intro-duration">Un día completo en unos 3 minutos.</p>
+            </div>
+          </div>
+          <div class="human-rule"><span class="human-rule-mark" aria-hidden="true">↗</span><span>Los agentes operan.<br><strong>Las personas deciden.</strong></span></div>
+        </aside>
+      </div>
+
+      <section class="timeline-section controls" aria-label="Controles de las 24 horas">
+        <div class="timeline-buttons">
+          <button id="play" class="play-button" type="button" aria-label="Reproducir el día" aria-pressed="false"><span id="play-symbol" aria-hidden="true">▶</span></button>
+          <button id="previous" class="icon-button" type="button" aria-label="Evento anterior" title="Evento anterior (flecha izquierda)"><span aria-hidden="true">←</span></button>
+          <button id="next" class="icon-button" type="button" aria-label="Evento siguiente" title="Evento siguiente (flecha derecha)"><span aria-hidden="true">→</span></button>
+        </div>
+        <div class="timeline-track">
+          <label class="sr-only" for="timeline">Hora del día. Arrastrá para explorar las 24 horas.</label>
+          <div class="range-wrap"><input id="timeline" type="range" min="0" max="1440" value="0" step="1" aria-valuetext="06:00, inicio del recorrido"><div id="event-markers" class="event-markers"></div></div>
+          <div class="time-labels" aria-hidden="true"><span>06:00</span><span>12:00</span><span>18:00</span><span>00:00</span><span>06:00</span></div>
+        </div>
+        <span class="timeline-day">24 h<br><small>en La Red</small></span>
+      </section>
+
+      <section class="metrics-section" aria-labelledby="metrics-title">
+        <div class="metrics-heading"><h2 id="metrics-title">El impacto del día</h2><span>Valores ilustrativos</span></div>
+        <div class="metrics">
+          <div class="metric"><span>Eventos detectados</span><strong id="metric-events">0</strong><small>en el recorrido</small></div>
+          <div class="metric time-metric"><span>De detección a acción</span><div><strong>45 <small>min</small></strong><span class="metric-arrow" aria-hidden="true">→</span><strong id="metric-after">—</strong></div><small>Antes / después · ejemplo por evento</small></div>
+          <div class="metric"><span>Decisiones escaladas a personas</span><strong id="metric-people">0</strong><small>con un responsable definido</small></div>
+          <div class="metric"><span>Horas liberadas al equipo</span><strong id="metric-hours">0</strong><small>para foco y decisiones</small></div>
+        </div>
+      </section>
+    </main>
+    <footer><span>Un escenario posible. No una promesa de resultados.</span><span class="keyboard-hint controls"><kbd>←</kbd> <kbd>→</kbd> eventos <span>·</span> <kbd>Espacio</kbd> reproducir <span>·</span> <kbd>P</kbd> presentación</span><span class="presentation-hint">Presentación · <kbd>P</kbd> para salir</span></footer>
+  </div>
+  <section id="ending" class="ending" aria-labelledby="ending-title" hidden tabindex="-1">
+    <div class="ending-content"><svg class="ending-mark" viewBox="0 0 100 60" aria-hidden="true"><path d="M5 30h90M20 15v30M50 5v50M80 15v30" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="30" r="8" fill="#F4F1EC" stroke="currentColor" stroke-width="2"/></svg><p>La Red · 06:00 del día siguiente</p><h2 id="ending-title">Un proceso.<br>Un dueño.<br><em>Un próximo paso.</em></h2><p class="ending-question">Si tuvieran que elegir hoy un solo proceso para empezar, ¿cuál sería?</p><button id="restart" class="primary-button" type="button">Volver a recorrer el día <span aria-hidden="true">↻</span></button><span class="ending-note">Personas al frente. Agentes dentro del proceso.</span></div>
+  </section>
+  <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="no-script">Activá JavaScript para usar el recorrido interactivo. Esta experiencia no necesita conexión a servicios externos.</div></noscript>
+</body>
+</html>
